@@ -1,0 +1,1908 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>프레임 너머의 좌표 — Coordinates Beyond the Frame</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Editorial Serif (Gowun Batang & Noto Serif KR) + Pretendard UI Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <!-- Leaflet 1.9.4 Stylesheet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <style>
+    /* Editorial book color tokens and typography */
+    :root {
+      --bg-ground: #f8f6f1;
+      --bg-surface: #fffefb;
+      --ink-primary: #161616;
+      --ink-secondary: #5e5a52;
+      --accent-forest: #2b4335;
+      --hairline: #e4dfd5;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-ground);
+      color: var(--ink-primary);
+    }
+
+    body {
+      background-color: var(--bg-ground);
+      color: var(--ink-primary);
+      overflow-x: hidden;
+    }
+
+    .font-editorial {
+      font-family: 'Gowun Batang', 'Noto Serif KR', Georgia, serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Modal visibility is controlled exclusively by aria-hidden */
+    #viewer[aria-hidden="true"] {
+      display: none;
+    }
+
+    #viewer[aria-hidden="false"] {
+      display: flex;
+    }
+
+    /* Leaflet map container dimensions */
+    #map {
+      width: 100%;
+      height: 100%;
+      min-height: 300px;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f8f6f1] text-[#161616] antialiased selection:bg-[#2b4335] selection:text-[#f8f6f1]">
+  <!-- Top Masthead -->
+  <header class="sticky top-0 z-30 border-b border-[#e4dfd5] bg-[#f8f6f1]/95 backdrop-blur-sm">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      <a href="#top" data-brand-link class="group flex items-baseline gap-2.5 text-left focus:outline-none">
+        <span class="font-editorial text-lg font-bold tracking-tight text-[#161616] transition group-hover:text-[#2b4335] sm:text-xl">
+          프레임 너머의 좌표
+        </span>
+        <span class="hidden text-[11px] font-medium uppercase tracking-[0.2em] text-[#5e5a52] md:inline">
+          COORDINATES BEYOND THE FRAME
+        </span>
+      </a>
+
+      <nav aria-label="주요 섹션 이동" class="flex items-center gap-2 sm:gap-4">
+        <a href="#archive-index" class="rounded-full px-3 py-1.5 text-xs font-medium text-[#5e5a52] transition hover:bg-[#ece7dc] hover:text-[#161616]">
+          관광명소 18선
+        </a>
+        <a href="#colophon" class="rounded-full border border-[#d6d0c2] bg-[#fffefb] px-3.5 py-1.5 text-xs font-semibold text-[#161616] transition hover:border-[#2b4335] hover:text-[#2b4335]">
+          판권 · 안내
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
+    <!-- Editorial Hero Section -->
+    <section class="border-b border-[#e4dfd5] pb-8 sm:pb-10">
+      <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+        <div class="max-w-3xl">
+          <p class="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#2b4335]">
+            STREET-ACCESSIBLE LANDMARKS &amp; COORDINATE ARCHIVE
+          </p>
+          <h1 class="font-editorial mt-2.5 text-3xl font-bold leading-tight tracking-tight text-[#161616] sm:text-4xl lg:text-[2.75rem]">
+            프레임 너머의 좌표
+            <span class="mt-1 block text-xl font-normal text-[#5e5a52] sm:text-2xl">
+              Coordinates Beyond the Frame — 지상 도로와 가로에서 만나는 세계 관광명소 18선
+            </span>
+          </h1>
+          <p class="mt-4 max-w-2xl text-sm leading-relaxed text-[#5e5a52] sm:text-[15px]">
+            지상 도로와 가로, 해안선·공원 진입로에서 현장 탐색이 가능한 관광명소 18곳을 모았습니다. 위성·라벨·일반 지도 전환과 도로 인접 보정 좌표 및 12방위·5고도·3줌 프리셋을 통해 Google 스트리트 뷰·Google 지도·Mapillary·OpenStreetMap으로 연결합니다.
+          </p>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-3 self-start rounded-2xl border border-[#e4dfd5] bg-[#fffefb] px-4 py-3 lg:self-end">
+          <div>
+            <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#5e5a52]">CURATED LANDMARKS</p>
+            <p id="result-count" class="tabular-nums font-editorial mt-0.5 text-2xl font-bold text-[#161616]">18 WORKS</p>
+          </div>
+          <div class="h-8 w-px bg-[#e4dfd5]" aria-hidden="true"></div>
+          <div class="text-xs leading-snug text-[#5e5a52]">
+            <p class="font-semibold text-[#2b4335]">위성 지도 &amp; 360° 로드뷰</p>
+            <p class="text-[11px] text-[#5e5a52]">30° 12방위 · 새 탭 파노라마</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Combined Topic, Region & Keyword Filter Bar -->
+      <div id="archive-index" class="mt-8 space-y-4 rounded-2xl border border-[#e4dfd5] bg-[#fffefb] p-4 shadow-2xs sm:p-5">
+        <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <!-- Topic Buttons -->
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="주제별 필터">
+            <span class="mr-1 text-[11px] font-semibold uppercase tracking-wider text-[#5e5a52]">주제</span>
+            <button type="button" data-topic="all" class="topic-btn rounded-full border border-[#161616] bg-[#161616] px-3.5 py-1.5 text-xs font-semibold text-[#f8f6f1] transition">
+              전체
+            </button>
+            <button type="button" data-topic="history" class="topic-btn rounded-full border border-[#d8d2c5] bg-[#f8f6f1] px-3.5 py-1.5 text-xs font-medium text-[#161616] transition hover:border-[#161616]">
+              역사·예술
+            </button>
+            <button type="button" data-topic="landscape" class="topic-btn rounded-full border border-[#d8d2c5] bg-[#f8f6f1] px-3.5 py-1.5 text-xs font-medium text-[#161616] transition hover:border-[#161616]">
+              랜드마크·풍경
+            </button>
+            <button type="button" data-topic="sports" class="topic-btn rounded-full border border-[#d8d2c5] bg-[#f8f6f1] px-3.5 py-1.5 text-xs font-medium text-[#161616] transition hover:border-[#161616]">
+              스포츠
+            </button>
+          </div>
+
+          <!-- Keyword Search Input -->
+          <div class="relative w-full md:w-72">
+            <label for="search-input" class="sr-only">명소명, 지역, 키워드 또는 좌표 검색</label>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="명소명, 지역, 키워드 또는 좌표 검색..."
+              class="w-full rounded-full border border-[#d8d2c5] bg-[#f8f6f1] px-4 py-2 text-xs text-[#161616] placeholder-[#78746b] transition focus:border-[#2b4335] focus:bg-white focus:outline-none"
+            >
+          </div>
+        </div>
+
+        <!-- Region Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5 border-t border-[#e4dfd5] pt-3" role="group" aria-label="권역별 필터">
+          <span class="mr-1 text-[11px] font-semibold uppercase tracking-wider text-[#5e5a52]">권역</span>
+          <button type="button" data-region="all" class="region-btn rounded-full border border-[#2b4335] bg-[#2b4335] px-3 py-1.5 text-xs font-medium text-[#f8f6f1] transition">
+            모든 권역
+          </button>
+          <button type="button" data-region="아시아" class="region-btn rounded-full border border-[#d8d2c5] bg-white px-3 py-1.5 text-xs font-medium text-[#5e5a52] transition hover:border-[#2b4335] hover:text-[#161616]">
+            아시아
+          </button>
+          <button type="button" data-region="유럽" class="region-btn rounded-full border border-[#d8d2c5] bg-white px-3 py-1.5 text-xs font-medium text-[#5e5a52] transition hover:border-[#2b4335] hover:text-[#161616]">
+            유럽
+          </button>
+          <button type="button" data-region="아메리카" class="region-btn rounded-full border border-[#d8d2c5] bg-white px-3 py-1.5 text-xs font-medium text-[#5e5a52] transition hover:border-[#2b4335] hover:text-[#161616]">
+            아메리카
+          </button>
+          <button type="button" data-region="오세아니아" class="region-btn rounded-full border border-[#d8d2c5] bg-white px-3 py-1.5 text-xs font-medium text-[#5e5a52] transition hover:border-[#2b4335] hover:text-[#161616]">
+            오세아니아
+          </button>
+        </div>
+
+        <!-- Active Filter Summary & Reset -->
+        <div id="filter-banner" class="hidden items-center justify-between gap-3 rounded-xl border border-[#d8e0da] bg-[#f2f6f3] px-3.5 py-2 text-xs text-[#2b4335]">
+          <span id="filter-banner-text" class="font-medium"></span>
+          <button type="button" id="clear-filters-btn" class="shrink-0 rounded-full border border-[#2b4335]/30 bg-white px-3 py-1 text-[11px] font-semibold text-[#2b4335] transition hover:bg-[#2b4335] hover:text-white">
+            필터 초기화
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 18 Street-Accessible Tourist Landmarks Grid -->
+    <section aria-label="관광명소 18선 갤러리" class="mt-8">
+      <div id="gallery-grid" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="mt-6 hidden rounded-2xl border border-dashed border-[#cfc9bc] bg-[#fffefb] px-6 py-14 text-center">
+        <p class="font-editorial text-lg font-bold text-[#161616]">일치하는 관광명소가 없습니다</p>
+        <p class="mt-1.5 text-xs text-[#5e5a52]">주제나 권역 필터를 변경하거나 검색어를 지운 뒤 전체 18곳을 다시 확인해 보세요.</p>
+        <button type="button" id="empty-reset-btn" class="mt-4 rounded-full bg-[#161616] px-4 py-2 text-xs font-semibold text-[#f8f6f1] transition hover:bg-[#2b4335]">
+          전체 18곳 초기화
+        </button>
+      </div>
+    </section>
+
+    <!-- Colophon -->
+    <footer id="colophon" class="mt-16 border-t border-[#e4dfd5] pt-8 text-xs leading-relaxed text-[#5e5a52]">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <p class="font-editorial text-sm font-bold text-[#161616]">프레임 너머의 좌표 — Coordinates Beyond the Frame</p>
+          <p class="mt-1">지상 도로·가로 접근성 기준 관광명소 18선 · 지도 타일: Esri &amp; OpenStreetMap · 외부 로드뷰: Google Street View &amp; Mapillary</p>
+        </div>
+        <a href="#top" data-brand-link class="self-start rounded-full border border-[#d6d0c2] bg-[#fffefb] px-3.5 py-1.5 font-semibold text-[#161616] transition hover:border-[#161616] sm:self-auto">
+          맨 위로 ↑
+        </a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Detail & Location Explorer Modal -->
+  <div
+    id="viewer"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="viewer-title"
+    class="fixed inset-0 z-50 items-center justify-center p-3 sm:p-5"
+  >
+    <!-- Backdrop -->
+    <div id="viewer-backdrop" class="fixed inset-0 bg-[#161616]/70 backdrop-blur-[2px]"></div>
+
+    <!-- Modal Dialog Container -->
+    <div class="relative z-10 flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[#e4dfd5] bg-[#f8f6f1] shadow-2xl">
+      <!-- Top Bar -->
+      <div class="flex items-center justify-between gap-3 border-b border-[#e4dfd5] bg-[#fffefb] px-4 py-3 sm:px-6">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <span id="detail-index" class="tabular-nums rounded-full bg-[#161616] px-2.5 py-0.5 text-[11px] font-bold text-[#f8f6f1]">
+            NO. 01
+          </span>
+          <span id="detail-category" class="truncate text-[11px] font-semibold uppercase tracking-[0.16em] text-[#2b4335]">
+            CATEGORY
+          </span>
+        </div>
+
+        <div class="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            id="copy-coords-btn"
+            class="inline-flex items-center gap-1.5 rounded-full border border-[#d6d0c2] bg-[#f8f6f1] px-3 py-1.5 text-xs font-semibold text-[#161616] transition hover:border-[#2b4335] hover:text-[#2b4335]"
+          >
+            <span id="copy-coords-icon" aria-hidden="true">⧉</span>
+            <span id="copy-coords-text">좌표 복사</span>
+          </button>
+
+          <button
+            type="button"
+            id="close-viewer-btn"
+            aria-label="상세 창 닫기"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#d6d0c2] bg-[#fffefb] text-sm font-bold text-[#161616] transition hover:border-[#161616] hover:bg-[#161616] hover:text-[#f8f6f1]"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-Column Modal Body -->
+      <div class="grid flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-12">
+        <!-- Left Column: Photograph & Editorial Notes -->
+        <div class="border-b border-[#e4dfd5] bg-[#fffefb] p-4 sm:p-6 lg:col-span-5 lg:border-b-0 lg:border-r">
+          <div class="overflow-hidden rounded-xl border border-[#e4dfd5] bg-[#ece7dc]">
+            <img
+              id="detail-image"
+              src=""
+              alt=""
+              class="aspect-[16/10] w-full object-cover"
+            >
+          </div>
+
+          <div class="mt-4">
+            <h2 id="viewer-title" class="font-editorial text-2xl font-bold leading-snug text-[#161616]"></h2>
+            <p id="detail-subtitle" class="mt-1 text-xs font-medium text-[#5e5a52]"></p>
+            <p id="detail-description" class="mt-3.5 text-sm leading-relaxed text-[#2c2a26]"></p>
+          </div>
+
+          <dl class="mt-5 grid grid-cols-1 gap-2.5 rounded-xl border border-[#e4dfd5] bg-[#f8f6f1] p-3.5 text-xs">
+            <div class="flex items-start justify-between gap-3">
+              <dt class="shrink-0 font-semibold text-[#5e5a52]">위치</dt>
+              <dd id="detail-location" class="text-right font-medium text-[#161616]"></dd>
+            </div>
+            <div class="flex items-start justify-between gap-3 border-t border-[#e4dfd5] pt-2">
+              <dt class="shrink-0 font-semibold text-[#5e5a52]">시기·맥락</dt>
+              <dd id="detail-year" class="text-right font-medium text-[#161616]"></dd>
+            </div>
+            <div class="flex items-start justify-between gap-3 border-t border-[#e4dfd5] pt-2">
+              <dt class="shrink-0 font-semibold text-[#5e5a52]">원점 위경도</dt>
+              <dd id="detail-coords" class="tabular-nums text-right font-semibold text-[#2b4335]"></dd>
+            </div>
+          </dl>
+
+          <p id="detail-disclaimer" class="mt-3.5 text-[11px] leading-relaxed text-[#78746b]"></p>
+        </div>
+
+        <!-- Right Column: Leaflet Map & 360° Roadview Launcher -->
+        <div class="flex flex-col bg-[#f8f6f1] p-4 sm:p-6 lg:col-span-7">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#5e5a52]">EXPLORE THE LOCATION</p>
+              <h3 class="font-editorial mt-0.5 text-xl font-bold text-[#161616]">장소를 탐색하다</h3>
+            </div>
+
+            <!-- Tabs: 위성 / 360° 로드뷰 -->
+            <div role="tablist" aria-label="지도 및 로드뷰 탐색 모드" class="inline-flex rounded-full border border-[#d6d0c2] bg-[#fffefb] p-1 shadow-2xs">
+              <button
+                type="button"
+                role="tab"
+                id="tab-satellite"
+                aria-selected="true"
+                aria-controls="panel-satellite"
+                class="rounded-full bg-[#161616] px-4 py-1.5 text-xs font-semibold text-[#f8f6f1] transition"
+              >
+                위성
+              </button>
+              <button
+                type="button"
+                role="tab"
+                id="tab-street"
+                aria-selected="false"
+                aria-controls="panel-street"
+                class="rounded-full px-4 py-1.5 text-xs font-semibold text-[#5e5a52] transition hover:text-[#161616]"
+              >
+                360° 로드뷰
+              </button>
+            </div>
+          </div>
+
+          <!-- Satellite / Map Tab Panel -->
+          <div id="panel-satellite" class="mt-4 flex flex-1 flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-medium text-[#5e5a52]">지도 레이어 선택</span>
+              <div class="inline-flex rounded-full border border-[#d6d0c2] bg-[#fffefb] p-0.5 text-xs" role="group" aria-label="지도 레이어 전환">
+                <button type="button" data-map-style="satellite" class="map-style-btn rounded-full bg-[#2b4335] px-3 py-1 font-semibold text-[#f8f6f1] transition">
+                  위성
+                </button>
+                <button type="button" data-map-style="labels" class="map-style-btn rounded-full px-3 py-1 font-medium text-[#5e5a52] transition hover:text-[#161616]">
+                  위성 + 라벨
+                </button>
+                <button type="button" data-map-style="street" class="map-style-btn rounded-full px-3 py-1 font-medium text-[#5e5a52] transition hover:text-[#161616]">
+                  일반 지도
+                </button>
+              </div>
+            </div>
+
+            <div class="relative min-h-[300px] flex-1 overflow-hidden rounded-xl border border-[#e4dfd5] bg-[#e5e0d5]">
+              <div id="map"></div>
+            </div>
+          </div>
+
+          <!-- 360° Roadview Launcher Tab Panel -->
+          <div id="panel-street" class="mt-4 hidden flex-1 flex-col justify-between gap-4 rounded-xl border border-[#e4dfd5] bg-[#fffefb] p-4 sm:p-5">
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#e4dfd5] pb-3">
+                <div>
+                  <span class="rounded-full bg-[#2b4335] px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#f8f6f1]">
+                    360° FIELD VIEWPOINT LAUNCHER
+                  </span>
+                  <h4 class="font-editorial mt-1.5 text-lg font-bold text-[#161616]">
+                    도로 인접 좌표·12방위·5고도·3줌 프리셋 후 외부 로드뷰 열기
+                  </h4>
+                </div>
+                <span id="sv-pov-summary" class="tabular-nums rounded-full border border-[#e4dfd5] bg-[#f8f6f1] px-3 py-1 text-xs font-semibold text-[#2b4335]">
+                  방위 0° · 고도 0° · 줌 1.0x
+                </span>
+              </div>
+
+              <!-- Coordinate Mode Selector: 도로/시야 보정 좌표 vs 촬영 원점 좌표 -->
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-xs font-semibold text-[#161616]">1. 좌표 기준 선택 (도로/시야 보정 좌표 vs 촬영 원점 좌표)</p>
+                  <button
+                    type="button"
+                    id="sv-sync-road-bearing-btn"
+                    class="rounded-full border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-1 text-[11px] font-semibold text-[#2b4335] transition hover:border-[#2b4335] hover:bg-white"
+                  >
+                    추천 방위 동기화
+                  </button>
+                </div>
+
+                <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label="좌표 기준 선택">
+                  <button
+                    type="button"
+                    data-coord-mode="road"
+                    class="sv-coord-mode-btn rounded-xl border border-[#2b4335] bg-[#2b4335] px-3 py-2 text-left text-xs font-semibold text-[#f8f6f1] transition"
+                  >
+                    <span>도로/시야 보정 좌표</span>
+                    <span class="mt-0.5 block text-[11px] font-normal opacity-90">실제 도로·가로·산책로 보정 지점</span>
+                  </button>
+                  <button
+                    type="button"
+                    data-coord-mode="origin"
+                    class="sv-coord-mode-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-3 py-2 text-left text-xs font-medium text-[#161616] transition hover:border-[#2b4335]"
+                  >
+                    <span>촬영 원점 좌표</span>
+                    <span class="mt-0.5 block text-[11px] font-normal text-[#5e5a52]">등록 기준 좌표(lat, lng)</span>
+                  </button>
+                </div>
+
+                <div class="mt-2 rounded-xl border border-[#e4dfd5] bg-[#f8f6f1] px-3 py-2 text-[11px] leading-relaxed text-[#5e5a52]">
+                  <p id="sv-active-coord-line" class="tabular-nums font-semibold text-[#161616]"></p>
+                  <p id="sv-street-note-line" class="mt-0.5 text-[#5e5a52]"></p>
+                  <p id="sv-coverage-note-line" class="mt-0.5 text-[#2b4335]"></p>
+                </div>
+              </div>
+
+              <!-- 12 Headings (0° to 330° in 30° steps) -->
+              <div>
+                <p class="text-xs font-semibold text-[#161616]">2. 시선 방위 프리셋 (30° 단위 12방위 Heading)</p>
+                <div class="mt-2 grid grid-cols-3 gap-1.5 sm:grid-cols-4" role="group" aria-label="12방위 시선 방위 프리셋">
+                  <button type="button" data-heading="0" class="sv-heading-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                    북 (0°)
+                  </button>
+                  <button type="button" data-heading="30" class="sv-heading-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                    북북동 (30°)
+                  </button>
+                  <button type="button" data-heading="60" class="sv-heading-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                    동북동 (60°)
+                  </button>
+                  <button type="button" data-heading="90" class="sv-heading-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                    동 (90°)
+                  </button>
+                  <button type="button" data-heading="120" class="sv-heading-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                    동남동 (120°)
+                  </button>
+                  <button type="button" data-heading="150" class="sv-heading-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                    남남동 (150°)
+                  </button>
+                  <button type="button" data-heading="180" class="sv-heading-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                    남 (180°)
+                  </button>
+                  <button type="button" data-heading="210" class="sv-heading-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                    남남서 (210°)
+                  </button>
+                  <button type="button" data-heading="240" class="sv-heading-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                    서남서 (240°)
+                  </button>
+                  <button type="button" data-heading="270" class="sv-heading-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                    서 (270°)
+                  </button>
+                  <button type="button" data-heading="300" class="sv-heading-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                    서북서 (300°)
+                  </button>
+                  <button type="button" data-heading="330" class="sv-heading-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                    북북서 (330°)
+                  </button>
+                </div>
+              </div>
+
+              <!-- 5 Pitches (-15°, -8°, 0°, +8°, +18°) & 3 Zooms (0.7x, 1.0x, 1.6x) -->
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                <div class="sm:col-span-7">
+                  <p class="text-xs font-semibold text-[#161616]">3. 시선 고도 프리셋 (5단계 Pitch)</p>
+                  <div class="mt-2 grid grid-cols-5 gap-1.5" role="group" aria-label="5단계 시선 고도 프리셋">
+                    <button type="button" data-pitch="-15" class="sv-pitch-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                      -15°
+                    </button>
+                    <button type="button" data-pitch="-8" class="sv-pitch-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                      -8°
+                    </button>
+                    <button type="button" data-pitch="0" class="sv-pitch-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                      0°
+                    </button>
+                    <button type="button" data-pitch="8" class="sv-pitch-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                      +8°
+                    </button>
+                    <button type="button" data-pitch="18" class="sv-pitch-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                      +18°
+                    </button>
+                  </div>
+                </div>
+
+                <div class="sm:col-span-5">
+                  <p class="text-xs font-semibold text-[#161616]">4. 시야 배율 프리셋 (3단계 Zoom)</p>
+                  <div class="mt-2 grid grid-cols-3 gap-1.5" role="group" aria-label="3단계 시야 배율 프리셋">
+                    <button type="button" data-zoom="0.7" class="sv-zoom-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                      광각 0.7x
+                    </button>
+                    <button type="button" data-zoom="1" class="sv-zoom-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                      표준 1.0x
+                    </button>
+                    <button type="button" data-zoom="1.6" class="sv-zoom-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]">
+                      망원 1.6x
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- New-Tab External Service Links -->
+              <div>
+                <p class="text-xs font-semibold text-[#161616]">5. 외부 지도·로드뷰 서비스 열기 (새 탭)</p>
+                <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <a
+                    id="link-street-view"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center justify-between rounded-xl border border-[#2b4335] bg-[#2b4335] px-4 py-2.5 text-xs font-semibold text-[#f8f6f1] shadow-2xs transition hover:bg-[#1e3026]"
+                  >
+                    <span>Google 스트리트 뷰 열기</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                  <a
+                    id="link-google-maps"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center justify-between rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-4 py-2.5 text-xs font-semibold text-[#161616] transition hover:border-[#161616] hover:bg-white"
+                  >
+                    <span>Google 지도 보기</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                  <a
+                    id="link-mapillary"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center justify-between rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-4 py-2.5 text-xs font-semibold text-[#161616] transition hover:border-[#161616] hover:bg-white"
+                  >
+                    <span>Mapillary 현장 360° 보기</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                  <a
+                    id="link-osm-coords"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="flex items-center justify-between rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-4 py-2.5 text-xs font-semibold text-[#161616] transition hover:border-[#161616] hover:bg-white"
+                  >
+                    <span>OpenStreetMap 좌표 보기</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-[#e4dfd5] bg-[#f8f6f1] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#5e5a52]">
+              지상 도로 및 가로 접근성이 확보된 18개 관광명소 좌표를 기준으로 구성했으며, 선택한 좌표 기준과 방위·고도·줌 파라미터가 외부 로드뷰 및 지도 링크에 반영됩니다.
+            </div>
+          </div>
+
+          <!-- Footer Coordinate & Caption Readout -->
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e4dfd5] bg-[#fffefb] px-3.5 py-2.5 text-xs">
+            <span id="place-caption" class="text-[#5e5a52]">현장 좌표 안내</span>
+            <span id="place-coords" class="tabular-nums font-semibold text-[#2b4335]"></span>
+          </div>
+          <p class="mt-2 text-[11px] leading-relaxed text-[#78746b]">
+            실제 파노라마 이미지 제공 여부와 촬영 시기는 Google 스트리트 뷰 및 Mapillary 등 각 외부 서비스 데이터에 따릅니다.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Root -->
+  <div id="toast-root" class="pointer-events-none fixed bottom-5 left-1/2 z-[70] -translate-x-1/2" aria-live="polite"></div>
+
+  <!-- Leaflet 1.9.4 Script -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* Builds an editorial SVG data URI fallback when external photos fail or are undersized */
+      function buildEditorialFallbackSvg(titleText, subtitleText, badgeText, accentColor) {
+        var safeTitle = String(titleText || 'Tourist Landmark').replace(/[<>&"]/g, '');
+        var safeSub = String(subtitleText || 'Coordinates Beyond the Frame').replace(/[<>&"]/g, '');
+        var safeBadge = String(badgeText || 'STREET-ACCESSIBLE ARCHIVE').replace(/[<>&"]/g, '');
+        var accent = accentColor || '#2b4335';
+        var svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">' +
+          '<defs><linearGradient id="edBg" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#f8f6f1"/><stop offset="55%" stop-color="#ece7dc"/><stop offset="100%" stop-color="#dfd9ce"/>' +
+          '</linearGradient></defs>' +
+          '<rect width="1200" height="800" fill="url(#edBg)"/>' +
+          '<line x1="96" y1="166" x2="1104" y2="166" stroke="#161616" stroke-opacity="0.14" stroke-width="1.5"/>' +
+          '<path d="M0 585 Q340 480 680 555 T1200 495 L1200 800 L0 800 Z" fill="#161616" opacity="0.06"/>' +
+          '<circle cx="1010" cy="245" r="76" fill="' + accent + '" opacity="0.14"/>' +
+          '<rect x="64" y="64" width="1072" height="672" rx="22" fill="none" stroke="#161616" stroke-opacity="0.22" stroke-width="2"/>' +
+          '<text x="96" y="128" fill="' + accent + '" font-family="sans-serif" font-size="17" font-weight="700" letter-spacing="3">' + safeBadge + '</text>' +
+          '<text x="96" y="608" fill="#161616" font-family="serif" font-size="44" font-weight="700">' + safeTitle + '</text>' +
+          '<text x="96" y="664" fill="#5e5a52" font-family="sans-serif" font-size="22">' + safeSub + '</text>' +
+          '</svg>';
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      /* Builds an editorial Canvas PNG data URI fallback as the final step */
+      function buildEditorialFallbackCanvas(titleText, subtitleText, badgeText, accentColor) {
+        try {
+          var canvas = document.createElement('canvas');
+          canvas.width = 1200;
+          canvas.height = 800;
+          var ctx = canvas.getContext('2d');
+          if (!ctx) {
+            return buildEditorialFallbackSvg(titleText, subtitleText, badgeText, accentColor);
+          }
+
+          var grad = ctx.createLinearGradient(0, 0, 1200, 800);
+          grad.addColorStop(0, '#f8f6f1');
+          grad.addColorStop(0.55, '#ece7dc');
+          grad.addColorStop(1, '#dfd9ce');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 1200, 800);
+
+          ctx.strokeStyle = 'rgba(22, 22, 22, 0.22)';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(64, 64, 1072, 672);
+
+          ctx.strokeStyle = 'rgba(22, 22, 22, 0.14)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(96, 166);
+          ctx.lineTo(1104, 166);
+          ctx.stroke();
+
+          ctx.fillStyle = accentColor || '#2b4335';
+          ctx.globalAlpha = 0.14;
+          ctx.beginPath();
+          ctx.arc(1010, 245, 76, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = accentColor || '#2b4335';
+          ctx.font = '700 18px sans-serif';
+          ctx.fillText(String(badgeText || 'STREET-ACCESSIBLE ARCHIVE').toUpperCase(), 96, 128);
+
+          ctx.fillStyle = '#161616';
+          ctx.font = '700 44px serif';
+          ctx.fillText(String(titleText || 'Tourist Landmark'), 96, 608);
+
+          ctx.fillStyle = '#5e5a52';
+          ctx.font = '400 22px sans-serif';
+          ctx.fillText(String(subtitleText || 'Coordinates Beyond the Frame'), 96, 664);
+
+          return canvas.toDataURL('image/png');
+        } catch (err) {
+          return buildEditorialFallbackSvg(titleText, subtitleText, badgeText, accentColor);
+        }
+      }
+
+      /* 18 Street-Accessible Tourist Landmarks across topics ('history', 'landscape', 'sports')
+         and regions ('아시아', '유럽', '아메리카', '오세아니아'). */
+      var WORKS = [
+        {
+          id: 'gyeongbokgung-gwanghwamun',
+          index: '01',
+          topic: 'history',
+          region: '아시아',
+          categoryLabel: '역사·예술 · 아시아',
+          title: '경복궁 광화문 앞',
+          subtitle: 'Gwanghwamun Gate & Sejong-daero Axis, Seoul, South Korea',
+          location: '대한민국 서울 종로구 경복궁 광화문 앞',
+          year: '1395년 창건 · 2010년 광화문 현판 복원',
+          lat: 37.5759,
+          lng: 126.9769,
+          panoLat: 37.5748,
+          panoLng: 126.9769,
+          roadBearing: 0,
+          streetNote: '광화문 남측 세종대로 차도·광장 연결 구간에서 북쪽(0°) 정문 축선 기준',
+          coverageNote: '지상 간선도로와 광장 인접 구간으로 스트리트 뷰 접근성이 매우 높습니다.',
+          caption: '서울 종로구 경복궁 광화문 앞 좌표',
+          description: '조선 법궁 경복궁의 정문인 광화문과 북악산 능선이 도심 축선과 맞물리며 전통 궁궐 건축과 현대 서울 가로의 대비를 보여줍니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 문화재 관람 및 도로 통행 안내를 확인하세요.',
+          image: 'https://images.unsplash.com/photo-1546874177-9e664107314e?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Gyeonghoeru_Pavilion_in_Gyeongbokgung_Palace.jpg/1280px-Gyeonghoeru_Pavilion_in_Gyeongbokgung_Palace.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('경복궁 광화문 앞', 'Seoul · 37.5759° N, 126.9769° E', 'HISTORY & HERITAGE · SEOUL', '#2b4335')
+        },
+        {
+          id: 'colosseum-roman-forum',
+          index: '02',
+          topic: 'history',
+          region: '유럽',
+          categoryLabel: '역사·예술 · 유럽',
+          title: '콜로세움 포로 로마노',
+          subtitle: 'Colosseum & Via dei Fori Imperiali, Rome, Italy',
+          location: '이탈리아 로마 콜로세움·포로 로마노 일대',
+          year: '서기 80년 완공 · 고대 로마 원형경기장',
+          lat: 41.8902,
+          lng: 12.4922,
+          panoLat: 41.8894,
+          panoLng: 12.4938,
+          roadBearing: 315,
+          streetNote: '콜로세움 남동측 도로에서 북서(315°) 방향 외벽·포로 로마노 축선 기준',
+          coverageNote: '원형경기장 외곽 도로망이 잘 정비되어 있어 지상 파노라마 확인이 수월합니다.',
+          caption: '이탈리아 로마 콜로세움·포로 로마노 인근 좌표',
+          description: '고대 로마 건축 기술의 집약체인 콜로세움과 주변 유적 가로가 어우러지며 지중해 고대 도시의 스케일을 전합니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 유적지 주변 보행 및 교통 규정을 확인하세요.',
+          image: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/1280px-Colosseo_2020.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('콜로세움 포로 로마노', 'Rome · 41.8902° N, 12.4922° E', 'HISTORY & HERITAGE · ROME', '#2b4335')
+        },
+        {
+          id: 'acropolis-dionysiou-areopagitou',
+          index: '03',
+          topic: 'history',
+          region: '유럽',
+          categoryLabel: '역사·예술 · 유럽',
+          title: '아크로폴리스 디오니시오스 아레오파기투 거리',
+          subtitle: 'Dionysiou Areopagitou Pedestrian & Road Corridor, Athens, Greece',
+          location: '그리스 아테네 아크로폴리스 남측 디오니시오스 아레오파기투 거리',
+          year: '기원전 5세기 아크로폴리스 · 현대 가로 정비',
+          lat: 37.9685,
+          lng: 23.7266,
+          panoLat: 37.9688,
+          panoLng: 23.7278,
+          roadBearing: 270,
+          streetNote: '디오니시오스 아레오파기투 거리에서 서쪽(270°) 아크로폴리스 기슭 방향 기준',
+          coverageNote: '고고학 구역 남측 가로를 따라 지상 시야와 주변 시가지가 연결됩니다.',
+          caption: '그리스 아테네 디오니시오스 아레오파기투 거리 좌표',
+          description: '아크로폴리스 석회암 언덕 아래를 따라 이어지는 역사 산책 가로로, 고대 유적의 윤곽과 지중해 도심 풍경이 만납니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 현장 안내 및 관람 규정을 준수해 주세요.',
+          image: 'https://images.unsplash.com/photo-1555993539-1732b0258235?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c6/The_Parthenon_in_Athens.jpg/1280px-The_Parthenon_in_Athens.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('아크로폴리스 디오니시오스 아레오파기투 거리', 'Athens · 37.9685° N, 23.7266° E', 'HISTORY & HERITAGE · ATHENS', '#2b4335')
+        },
+        {
+          id: 'sagrada-familia-mallorca',
+          index: '04',
+          topic: 'history',
+          region: '유럽',
+          categoryLabel: '역사·예술 · 유럽',
+          title: '사그라다 파밀리아 마요르카 거리',
+          subtitle: 'Carrer de Mallorca & Sagrada Familia, Barcelona, Spain',
+          location: '스페인 바르셀로나 에이샴플레 마요르카 거리',
+          year: '1882년 착공 · 안토니 가우디 건축',
+          lat: 41.4036,
+          lng: 2.1744,
+          panoLat: 41.4027,
+          panoLng: 2.1733,
+          roadBearing: 135,
+          streetNote: '마요르카 거리(Carrer de Mallorca) 차도·가로에서 남동(135°) 방면 기준',
+          coverageNote: '바르셀로나 격자형 가로(Eixample) 위에서 파사드와 가로 풍경을 함께 볼 수 있습니다.',
+          caption: '스페인 바르셀로나 마요르카 거리 인근 좌표',
+          description: '가우디의 유기적 조형미가 돋보이는 성당 파사드와 바르셀로나 에이샴플레 특유의 직선 가로가 극적인 대비를 이룹니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 건축물 관람 및 주변 도로 통행 정보를 확인하세요.',
+          image: 'https://images.unsplash.com/photo-1583779457094-4f8c17d47858?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Sagrada_Familia_01.jpg/1280px-Sagrada_Familia_01.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('사그라다 파밀리아 마요르카 거리', 'Barcelona · 41.4036° N, 2.1744° E', 'HISTORY & HERITAGE · BARCELONA', '#2b4335')
+        },
+        {
+          id: 'gion-hanamikoji-street',
+          index: '05',
+          topic: 'history',
+          region: '아시아',
+          categoryLabel: '역사·예술 · 아시아',
+          title: '기온 하나미코지 거리',
+          subtitle: 'Hanamikoji-dori, Gion, Higashiyama-ku, Kyoto, Japan',
+          location: '일본 교토 히가시야마구 기온 하나미코지 거리',
+          year: '에도·메이지 시대 전통 마치야 가로 맥락',
+          lat: 35.0037,
+          lng: 135.7751,
+          panoLat: 35.0044,
+          panoLng: 135.7752,
+          roadBearing: 180,
+          streetNote: '하나미코지 거리 북측 구간에서 남쪽(180°) 전통 목조 가로 방향 기준',
+          coverageNote: '전통 가로 경관이 이어지는 구간이며, 일부 사유 골목 촬영·통행 에티켓을 준수해야 합니다.',
+          caption: '일본 교토 기온 하나미코지 거리 좌표',
+          description: '목조 마치야 건축과 석재 포장, 가로등이 어우러지며 교토의 전통 미학과 고즈넉한 거리 정취를 간직한 현장입니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 기온 거리 촬영 및 통행 예절을 반드시 지켜주세요.',
+          image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Hanamikoji_Street_in_Gion%2C_Kyoto.jpg/1280px-Hanamikoji_Street_in_Gion%2C_Kyoto.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('기온 하나미코지 거리', 'Kyoto · 35.0037° N, 135.7751° E', 'HISTORY & HERITAGE · KYOTO', '#2b4335')
+        },
+        {
+          id: 'angkor-wat-charles-de-gaulle-blvd',
+          index: '06',
+          topic: 'history',
+          region: '아시아',
+          categoryLabel: '역사·예술 · 아시아',
+          title: '앙코르 와트 샤를 드골 대로 진입권',
+          subtitle: 'Charles de Gaulle Boulevard & Angkor Archaeological Park Axis, Siem Reap, Cambodia',
+          location: '캄보디아 시엠립 앙코르 고고학 공원 샤를 드골 대로 진입로',
+          year: '12세기 초 수리야바르만 2세 건립 · 크메르 사원 건축',
+          lat: 13.4125,
+          lng: 103.8670,
+          panoLat: 13.4092,
+          panoLng: 103.8658,
+          roadBearing: 0,
+          streetNote: '앙코르 진입 간선도로(Charles de Gaulle Blvd) 남측에서 북쪽(0°) 사원 축선 기준',
+          coverageNote: '시엠립과 앙코르 진입로를 잇는 포장 도로 구간을 중심으로 좌표를 구성했습니다.',
+          caption: '캄보디아 시엠립 앙코르 진입 도로 좌표',
+          description: '열대 수림과 해자, 석조 탑문이 어우러지는 크메르 건축의 정수로, 진입 도로 축선에서 사원 단지의 웅장한 윤곽이 드러납니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 고고학 공원 입장 및 도로 통행 규정을 확인하세요.',
+          image: 'https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Angkor_Wat_temple.jpg/1280px-Angkor_Wat_temple.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('앙코르 와트 샤를 드골 대로 진입권', 'Siem Reap · 13.4125° N, 103.8670° E', 'HISTORY & HERITAGE · SIEM REAP', '#2b4335')
+        },
+        {
+          id: 'eiffel-tower-champ-de-mars',
+          index: '07',
+          topic: 'landscape',
+          region: '유럽',
+          categoryLabel: '랜드마크·풍경 · 유럽',
+          title: '에펠탑 샹드마르스',
+          subtitle: 'Champ de Mars & Eiffel Tower, Paris, France',
+          location: '프랑스 파리 7구 샹드마르스·에펠탑 일대',
+          year: '1889년 만국박람회 건립 · 철골 탑',
+          lat: 48.8584,
+          lng: 2.2945,
+          panoLat: 48.8558,
+          panoLng: 2.2981,
+          roadBearing: 325,
+          streetNote: '샹드마르스 남동측 인접 가로·광장 축선에서 북서(325°) 철골 탑 방향 기준',
+          coverageNote: '파리 7구 주변 도로와 공원 축선에서 에펠탑의 수직 구조와 스카이라인을 조망합니다.',
+          caption: '프랑스 파리 샹드마르스·에펠탑 인근 좌표',
+          description: '노출 철골 구조의 기하학과 샹드마르스 녹지 축선이 만나 파리 도시 경관의 중심축을 이루는 대표적 랜드마크입니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 현장 주변 보행·통행 안내 및 저작권 정보를 확인하세요.',
+          image: 'https://images.unsplash.com/photo-1511739001486-6bfe10ce785f?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg/1280px-Tour_Eiffel_Wikimedia_Commons_%28cropped%29.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('에펠탑 샹드마르스', 'Paris · 48.8584° N, 2.2945° E', 'LANDMARK & VIEW · PARIS', '#2b4335')
+        },
+        {
+          id: 'tower-bridge-thames-embankment',
+          index: '08',
+          topic: 'landscape',
+          region: '유럽',
+          categoryLabel: '랜드마크·풍경 · 유럽',
+          title: '타워 브리지 템스강변',
+          subtitle: 'Tower Bridge & Thames Embankment, London, United Kingdom',
+          location: '영국 런던 템스강 타워 브리지 강변·교량 축선',
+          year: '1894년 개통 · 빅토리아 양식 도개교',
+          lat: 51.5055,
+          lng: -0.0754,
+          panoLat: 51.5048,
+          panoLng: -0.0764,
+          roadBearing: 90,
+          streetNote: '템스강 남안 강변 도로에서 동쪽(90°) 타워 브리지 교각·현수교 축선 기준',
+          coverageNote: '강변 가로와 교량 진입로가 이어져 런던의 수변 건축 경관을 입체적으로 보여줍니다.',
+          caption: '영국 런던 타워 브리지 템스강변 좌표',
+          description: '고딕 양식의 쌍탑과 상부 보행 통로, 템스강 수면이 어우러지며 런던 동부 수변의 상징적 스카이라인을 형성합니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 교량 개폐 및 주변 도로 통행 정보를 확인하세요.',
+          image: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Tower_Bridge_London_Twilight_-_April_2006.jpg/1280px-Tower_Bridge_London_Twilight_-_April_2006.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('타워 브리지 템스강변', 'London · 51.5055° N, 0.0754° W', 'LANDMARK & VIEW · LONDON', '#2b4335')
+        },
+        {
+          id: 'brooklyn-bridge-washington-st',
+          index: '09',
+          topic: 'landscape',
+          region: '아메리카',
+          categoryLabel: '랜드마크·풍경 · 아메리카',
+          title: '브루클린 브리지 워싱턴 스트리트',
+          subtitle: 'Washington Street & Brooklyn Bridge, Brooklyn, New York, USA',
+          location: '미국 뉴욕 브루클린 덤보 워싱턴 스트리트',
+          year: '1883년 교량 개통 · 브루클린 가로 경관',
+          lat: 40.7033,
+          lng: -73.9881,
+          panoLat: 40.7032,
+          panoLng: -73.9896,
+          roadBearing: 205,
+          streetNote: '브루클린 워싱턴 스트리트 가로에서 남남서(205°) 교량 아치 방향 기준',
+          coverageNote: '현무암 포장 가로와 벽돌 건축 사이로 교량 구조가 프레임 안에 자리 잡는 구간입니다.',
+          caption: '미국 뉴욕 브루클린 워싱턴 스트리트 좌표',
+          description: '브루클린 덤보 지역의 가로 축선과 브루클린 브리지의 석조·강철 구조가 만나 뉴욕 특유의 도시 구도를 완성합니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 차도·보행 통행 안전 및 촬영 예절을 확인하세요.',
+          image: 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Brooklyn_Bridge_Manhattan.jpg/1280px-Brooklyn_Bridge_Manhattan.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('브루클린 브리지 워싱턴 스트리트', 'New York · 40.7033° N, 73.9881° W', 'LANDMARK & VIEW · NEW YORK', '#2b4335')
+        },
+        {
+          id: 'taipei-101-xinyi-district',
+          index: '10',
+          topic: 'landscape',
+          region: '아시아',
+          categoryLabel: '랜드마크·풍경 · 아시아',
+          title: '타이베이 101 신의구',
+          subtitle: 'Xinyi District & Taipei 101, Taipei, Taiwan',
+          location: '대만 타이베이 신의구 타이베이 101 인접 대로',
+          year: '2004년 완공 · 초고층 마천루',
+          lat: 25.0330,
+          lng: 121.5654,
+          panoLat: 25.0318,
+          panoLng: 121.5648,
+          roadBearing: 0,
+          streetNote: '신의구 남측 대로에서 북쪽(0°) 타이베이 101 타워 정면 축선 기준',
+          coverageNote: '넓은 도심 가로망과 보행 육교·가로수가 어우러져 로드뷰 탐색이 편리합니다.',
+          caption: '대만 타이베이 신의구 타이베이 101 인근 좌표',
+          description: '대나무 마디를 모티브로 한 초고층 타워가 신의구 현대 도심 가로와 어우러지며 타이베이의 도시 성장상을 보여줍니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 현장 교통 및 건축물 안내를 확인하세요.',
+          image: 'https://images.unsplash.com/photo-1470004914212-05527e49370b?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Taipei_101_from_above.jpg/1280px-Taipei_101_from_above.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('타이베이 101 신의구', 'Taipei · 25.0330° N, 121.5654° E', 'LANDMARK & VIEW · TAIPEI', '#2b4335')
+        },
+        {
+          id: 'santorini-oia-cliff-road',
+          index: '11',
+          topic: 'landscape',
+          region: '유럽',
+          categoryLabel: '랜드마크·풍경 · 유럽',
+          title: '산토리니 이아 절벽 도로',
+          subtitle: 'Oia Cliff Road & Caldera Rim, Santorini, Greece',
+          location: '그리스 산토리니 이아(Oia) 칼데라 절벽 도로',
+          year: '키클라데스 백색 건축 · 화산 칼데라 지형',
+          lat: 36.4618,
+          lng: 25.3753,
+          panoLat: 36.4624,
+          panoLng: 25.3768,
+          roadBearing: 290,
+          streetNote: '이아 절벽 인접 도로에서 서북서(290°) 칼데라 능선·해안 방향 기준',
+          coverageNote: '해안 절벽 도로와 골목 진입부 인근으로, 실제 파노라마 제공 여부는 현장 구간별로 다를 수 있습니다.',
+          caption: '그리스 산토리니 이아 절벽 도로 인근 좌표',
+          description: '푸른 에게해 칼데라 절벽 위에 자리한 백색 건축 군락과 능선 도로가 강렬한 색채 대비를 이루는 지중해 섬 풍경입니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 경사 절벽 도로 및 보행 안전에 유의하세요.',
+          image: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Santorini_-_Oia_%2825402488625%29.jpg/1280px-Santorini_-_Oia_%2825402488625%29.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('산토리니 이아 절벽 도로', 'Santorini · 36.4618° N, 25.3753° E', 'LANDMARK & VIEW · SANTORINI', '#2b4335')
+        },
+        {
+          id: 'grand-canyon-mather-point',
+          index: '12',
+          topic: 'landscape',
+          region: '아메리카',
+          categoryLabel: '랜드마크·풍경 · 아메리카',
+          title: '그랜드 캐니언 사우스 림 매더 포인트',
+          subtitle: 'Mather Point & South Rim Drive, Grand Canyon, Arizona, USA',
+          location: '미국 애리조나 그랜드 캐니언 국립공원 사우스 림 매더 포인트',
+          year: '콜로라도 고원 지질 단층 · 사우스 림 전망권',
+          lat: 36.0619,
+          lng: -112.1066,
+          panoLat: 36.0608,
+          panoLng: -112.1061,
+          roadBearing: 350,
+          streetNote: '매더 포인트 접근 도로·주차 동선 인근에서 북북서(350°) 협곡 방향 기준',
+          coverageNote: '공원 포장 도로와 전망 동선이 연결된 사우스 림 구간으로 차량 접근성이 뛰어납니다.',
+          caption: '미국 애리조나 그랜드 캐니언 매더 포인트 인근 좌표',
+          description: '수백만 년의 침식 층리가 드러난 협곡 단애와 광활한 하늘이 맞닿으며 대자연 지질 스케일을 생생히 보여줍니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 절벽 난간 안전선 및 공원 기상·통행 규정을 준수해 주세요.',
+          image: 'https://images.unsplash.com/photo-1474044159687-1ee9f3a51722?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Dawn_on_the_S_rim_of_the_Grand_Canyon_%288645178272%29.jpg/1280px-Dawn_on_the_S_rim_of_the_Grand_Canyon_%288645178272%29.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('그랜드 캐니언 사우스 림 매더 포인트', 'Grand Canyon · 36.0619° N, 112.1066° W', 'LANDMARK & VIEW · ARIZONA', '#2b4335')
+        },
+        {
+          id: 'sydney-opera-house-bennelong-point',
+          index: '13',
+          topic: 'landscape',
+          region: '오세아니아',
+          categoryLabel: '랜드마크·풍경 · 오세아니아',
+          title: '시드니 오페라하우스 베넬롱 포인트',
+          subtitle: 'Bennelong Point & Sydney Harbour, Sydney, Australia',
+          location: '호주 시드니 베넬롱 포인트·시드니 항만 일대',
+          year: '1973년 개관 · 욘 웃손 설계 쉘 건축',
+          lat: -33.8568,
+          lng: 151.2153,
+          panoLat: -33.8586,
+          panoLng: 151.2143,
+          roadBearing: 15,
+          streetNote: '베넬롱 포인트 진입로·항만 주변 가로에서 북북동(15°) 쉘 지붕 방향 기준',
+          coverageNote: '항만 주변 도로와 보행 동선이 이어져 시드니 하버와 건축 조형을 함께 살펴볼 수 있습니다.',
+          caption: '호주 시드니 베넬롱 포인트 인근 좌표',
+          description: '항구 수면 위에 펼쳐진 조개껍질 모양의 흰 쉘 지붕이 시드니 만의 푸른 물결과 조화를 이루는 오세아니아 대표 랜드마크입니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 항만 주변 보행 동선 및 건축물 저작권 정보를 확인하세요.',
+          image: 'https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Sydney_Opera_House_-_Dec_2008.jpg/1280px-Sydney_Opera_House_-_Dec_2008.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('시드니 오페라하우스 베넬롱 포인트', 'Sydney · 33.8568° S, 151.2153° E', 'LANDMARK & VIEW · SYDNEY', '#2b4335')
+        },
+        {
+          id: 'bondi-beach-campbell-parade',
+          index: '14',
+          topic: 'landscape',
+          region: '오세아니아',
+          categoryLabel: '랜드마크·풍경 · 오세아니아',
+          title: '본다이 비치 캠벨 퍼레이드',
+          subtitle: 'Campbell Parade & Bondi Beach Promenade, Sydney, Australia',
+          location: '호주 시드니 본다이 비치 캠벨 퍼레이드 해안가',
+          year: '태평양 해안 산책로 · 서핑·해안 경관',
+          lat: -33.8915,
+          lng: 151.2767,
+          panoLat: -33.8918,
+          panoLng: 151.2748,
+          roadBearing: 90,
+          streetNote: '캠벨 퍼레이드 해안 도로에서 동쪽(90°) 본다이 만·해변 산책로 방향 기준',
+          coverageNote: '해안가를 따라 이어지는 대로와 보행로가 정돈되어 있어 파노라마 확인이 편리합니다.',
+          caption: '호주 시드니 본다이 비치 캠벨 퍼레이드 좌표',
+          description: '초승달 모양의 백사장과 캠벨 퍼레이드 해안 가로, 푸른 남태평양 파도가 맞물리며 시드니 동부 해변의 활기를 보여줍니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 해안 도로 횡단 및 해양 안전 수칙을 준수해 주세요.',
+          image: 'https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Bondi_Beach_from_the_north.jpg/1280px-Bondi_Beach_from_the_north.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('본다이 비치 캠벨 퍼레이드', 'Bondi Beach · 33.8915° S, 151.2767° E', 'LANDMARK & VIEW · BONDI', '#2b4335')
+        },
+        {
+          id: 'haeundae-dalmaji-gil',
+          index: '15',
+          topic: 'sports',
+          region: '아시아',
+          categoryLabel: '스포츠 · 아시아',
+          title: '해운대 달맞이길',
+          subtitle: 'Dalmaji-gil Coastal & Ridge Road, Haeundae-gu, Busan, South Korea',
+          location: '대한민국 부산 해운대구 중동·송정 연결 달맞이길',
+          year: '해안 구릉 도로 · 러닝·사이클·산책 명소',
+          lat: 35.1614,
+          lng: 129.1818,
+          panoLat: 35.1612,
+          panoLng: 129.1806,
+          roadBearing: 120,
+          streetNote: '달맞이길 곡선 도로 차도 구간에서 동남동(120°) 해안·능선 방향 기준',
+          coverageNote: '완만한 구릉을 따라 이어지는 포장 도로로 로드뷰 및 야외 러닝·라이딩 코스로 널리 활용됩니다.',
+          caption: '부산 해운대구 달맞이길 도로 좌표',
+          description: '해운대 해변에서 청사포·송정 방향으로 이어지는 구릉 해안도로로, 바다 조망과 벚나무·소나무 가로가 어우러진 야외 스포츠·산책 코스입니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 도로 주행 및 러닝·라이딩 시 차량 통행에 주의하세요.',
+          image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://images.unsplash.com/photo-1505142468610-359e7d316be0?auto=format&fit=crop&w=1400&q=80',
+          fallbackSvg: buildEditorialFallbackSvg('해운대 달맞이길', 'Busan Dalmaji Coastal Horizon · 35.1614° N, 129.1818° E', 'OUTDOOR SPORTS · DALMAJI', '#2b4335')
+        },
+        {
+          id: 'taejongdae-observatory-approach-road',
+          index: '16',
+          topic: 'sports',
+          region: '아시아',
+          categoryLabel: '스포츠 · 아시아',
+          title: '태종대 전망대 진입로',
+          subtitle: 'Taejongdae Observatory Approach Road, Yeongdo-gu, Busan, South Korea',
+          location: '대한민국 부산 영도구 동삼동 태종대 전망대 진입로',
+          year: '해안 절벽 공원 도로 · 트레일·러닝·트레킹 코스',
+          lat: 35.0537,
+          lng: 129.0856,
+          panoLat: 35.0548,
+          panoLng: 129.0864,
+          roadBearing: 150,
+          streetNote: '태종대 전망대 방면 진입 도로에서 남남동(150°) 해안 절벽·등대 방향 기준',
+          coverageNote: '울창한 해안 수림과 바다 조망이 이어지는 공원 진입 도로 구간을 기준으로 설정했습니다.',
+          caption: '부산 영도구 태종대 전망대 진입로 좌표',
+          description: '영도 남단 해안 절벽과 난대림을 따라 이어지는 태종대 진입 도로는 트레일 러닝과 도보 트레킹, 바다 조망이 결합된 부산의 대표 현장입니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 공원 차량 통행 시간 및 해안 안전 수칙을 확인하세요.',
+          image: 'https://images.unsplash.com/photo-1505142468610-359e7d316be0?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80',
+          fallbackSvg: buildEditorialFallbackSvg('태종대 전망대 진입로', 'Busan Taejongdae Cliffside Sea · 35.0537° N, 129.0856° E', 'OUTDOOR SPORTS · TAEJONGDAE', '#2b4335')
+        },
+        {
+          id: 'golden-gate-bridge-lincoln-blvd',
+          index: '17',
+          topic: 'sports',
+          region: '아메리카',
+          categoryLabel: '스포츠 · 아메리카',
+          title: '골든게이트 브리지 링컨 블러바드',
+          subtitle: 'Lincoln Boulevard & Golden Gate Bridge Approach, San Francisco, USA',
+          location: '미국 샌프란시스코 프레시디오 링컨 블러바드 교량 접근로',
+          year: '1937년 개통 · 사이클·러닝·워킹 코스',
+          lat: 37.8077,
+          lng: -122.4750,
+          panoLat: 37.8042,
+          panoLng: -122.4762,
+          roadBearing: 0,
+          streetNote: '프레시디오 링컨 블러바드(Lincoln Blvd) 남측 구간에서 북쪽(0°) 주탑 방향 기준',
+          coverageNote: '교량 진입 도로와 해안 트레일이 이어져 자전거·러닝·파노라마 탐색에 적합합니다.',
+          caption: '미국 샌프란시스코 골든게이트 브리지 접근로 좌표',
+          description: '인터내셔널 오렌지 색상의 현수교 주탑과 태평양 해협 바람이 어우러지는 샌프란시스코의 상징적 로드·사이클 코스입니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 교량 자전거·보행 차선 규정 및 강풍 주의보를 확인하세요.',
+          image: 'https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/GoldenGateBridge-001.jpg/1280px-GoldenGateBridge-001.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('골든게이트 브리지 링컨 블러바드', 'San Francisco · 37.8077° N, 122.4750° W', 'OUTDOOR SPORTS · SAN FRANCISCO', '#2b4335')
+        },
+        {
+          id: 'lake-geneva-quai-du-mont-blanc',
+          index: '18',
+          topic: 'sports',
+          region: '유럽',
+          categoryLabel: '스포츠 · 유럽',
+          title: '제네바 호수 몽블랑 부두 산책로',
+          subtitle: 'Quai du Mont-Blanc & Lake Geneva Promenade, Geneva, Switzerland',
+          location: '스위스 제네바 레만호(제네바 호수) 몽블랑 부두 가로',
+          year: '호반 순환 산책·러닝·사이클 도로',
+          lat: 46.2104,
+          lng: 6.1526,
+          panoLat: 46.2096,
+          panoLng: 6.1518,
+          roadBearing: 60,
+          streetNote: '몽블랑 부두(Quai du Mont-Blanc) 호반 가로에서 동북동(60°) 호수·제방 방향 기준',
+          coverageNote: '평탄한 호반 가로와 산책로가 정비되어 있어 지상 로드뷰와 호반 스포츠 이동이 수월합니다.',
+          caption: '스위스 제네바 몽블랑 부두 호반 가로 좌표',
+          description: '맑은 제네바 호수와 호반 가로수가 이어지는 수변 코스로, 도심 러닝과 산책, 알프스 방면 조망이 어우러집니다.',
+          disclaimer: '아카이브 예시 이미지입니다. 호반 도로 통행 안내 및 기상 조건을 확인하세요.',
+          image: 'https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=1400&q=80',
+          fallbackSecondary: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/55/Jet_d%27Eau_Geneva_Switzerland.jpg/1280px-Jet_d%27Eau_Geneva_Switzerland.jpg',
+          fallbackSvg: buildEditorialFallbackSvg('제네바 호수 몽블랑 부두 산책로', 'Geneva · 46.2104° N, 6.1526° E', 'OUTDOOR SPORTS · GENEVA', '#2b4335')
+        }
+      ];
+
+      var TOPIC_LABELS = {
+        all: '전체',
+        history: '역사·예술',
+        landscape: '랜드마크·풍경',
+        sports: '스포츠'
+      };
+
+      var REGION_LABELS = {
+        all: '모든 권역',
+        아시아: '아시아',
+        유럽: '유럽',
+        아메리카: '아메리카',
+        오세아니아: '오세아니아'
+      };
+
+      /* Application State */
+      var state = {
+        topic: 'all',
+        region: 'all',
+        search: '',
+        selectedId: null,
+        activeTab: 'satellite',
+        mapStyle: 'satellite',
+        lastTrigger: null,
+        coordMode: 'road',
+        heading: 0,
+        pitch: 0,
+        zoom: 1
+      };
+
+      var map = null;
+      var marker = null;
+      var baseLayer = null;
+      var labelLayer = null;
+      var toastTimer = null;
+
+      var dom = {
+        galleryGrid: document.getElementById('gallery-grid'),
+        emptyState: document.getElementById('empty-state'),
+        resultCount: document.getElementById('result-count'),
+        searchInput: document.getElementById('search-input'),
+        filterBanner: document.getElementById('filter-banner'),
+        filterBannerText: document.getElementById('filter-banner-text'),
+        clearFiltersBtn: document.getElementById('clear-filters-btn'),
+        emptyResetBtn: document.getElementById('empty-reset-btn'),
+
+        viewer: document.getElementById('viewer'),
+        viewerBackdrop: document.getElementById('viewer-backdrop'),
+        closeViewerBtn: document.getElementById('close-viewer-btn'),
+        copyCoordsBtn: document.getElementById('copy-coords-btn'),
+        copyCoordsText: document.getElementById('copy-coords-text'),
+        copyCoordsIcon: document.getElementById('copy-coords-icon'),
+
+        detailImage: document.getElementById('detail-image'),
+        detailIndex: document.getElementById('detail-index'),
+        detailCategory: document.getElementById('detail-category'),
+        viewerTitle: document.getElementById('viewer-title'),
+        detailSubtitle: document.getElementById('detail-subtitle'),
+        detailDescription: document.getElementById('detail-description'),
+        detailLocation: document.getElementById('detail-location'),
+        detailYear: document.getElementById('detail-year'),
+        detailCoords: document.getElementById('detail-coords'),
+        detailDisclaimer: document.getElementById('detail-disclaimer'),
+
+        tabSatellite: document.getElementById('tab-satellite'),
+        tabStreet: document.getElementById('tab-street'),
+        panelSatellite: document.getElementById('panel-satellite'),
+        panelStreet: document.getElementById('panel-street'),
+
+        svPovSummary: document.getElementById('sv-pov-summary'),
+        svSyncRoadBearingBtn: document.getElementById('sv-sync-road-bearing-btn'),
+        svActiveCoordLine: document.getElementById('sv-active-coord-line'),
+        svStreetNoteLine: document.getElementById('sv-street-note-line'),
+        svCoverageNoteLine: document.getElementById('sv-coverage-note-line'),
+        linkStreetView: document.getElementById('link-street-view'),
+        linkGoogleMaps: document.getElementById('link-google-maps'),
+        linkMapillary: document.getElementById('link-mapillary'),
+        linkOsmCoords: document.getElementById('link-osm-coords'),
+
+        placeCaption: document.getElementById('place-caption'),
+        placeCoords: document.getElementById('place-coords'),
+        toastRoot: document.getElementById('toast-root')
+      };
+
+      /* Returns the currently selected landmark item */
+      function getSelectedWork() {
+        for (var i = 0; i < WORKS.length; i++) {
+          if (WORKS[i].id === state.selectedId) return WORKS[i];
+        }
+        return WORKS[0];
+      }
+
+      /* Returns active coordinates for 'road' (panoLat/panoLng) or 'origin' (lat/lng) */
+      function getActivePoint(work) {
+        if (!work) return { lat: 0, lng: 0, mode: 'origin' };
+        if (state.coordMode === 'road') {
+          var rLat = typeof work.panoLat === 'number' ? work.panoLat : work.lat;
+          var rLng = typeof work.panoLng === 'number' ? work.panoLng : work.lng;
+          return { lat: rLat, lng: rLng, mode: 'road' };
+        }
+        return { lat: work.lat, lng: work.lng, mode: 'origin' };
+      }
+
+      /* Normalizes any angle into [0, 360) */
+      function normalizeHeading(deg) {
+        var n = Number(deg) % 360;
+        return n < 0 ? n + 360 : n;
+      }
+
+      /* Formats latitude/longitude into readable N/S/E/W degree text */
+      function formatCoords(lat, lng) {
+        return (
+          Math.abs(lat).toFixed(4) +
+          '° ' +
+          (lat >= 0 ? 'N' : 'S') +
+          ', ' +
+          Math.abs(lng).toFixed(4) +
+          '° ' +
+          (lng >= 0 ? 'E' : 'W')
+        );
+      }
+
+      /* Shows a non-blocking status toast */
+      function showToast(msg) {
+        if (!dom.toastRoot) return;
+        dom.toastRoot.innerHTML = '';
+        var el = document.createElement('div');
+        el.className = 'rounded-full border border-[#3d5e4b] bg-[#161616] px-4 py-2 text-xs font-medium text-[#f8f6f1] shadow-lg';
+        el.textContent = msg;
+        dom.toastRoot.appendChild(el);
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          if (dom.toastRoot) dom.toastRoot.innerHTML = '';
+        }, 2200);
+      }
+
+      /* Multi-step image load verification with automatic SVG/Canvas fallback swap */
+      function applyImageWithFallback(imgEl, work) {
+        if (!imgEl || !work) return;
+        var step = 0;
+        var svgFallback = work.fallbackSvg || buildEditorialFallbackSvg(work.title, work.location, work.categoryLabel, '#2b4335');
+        var canvasFallback = buildEditorialFallbackCanvas(work.title, work.location, work.categoryLabel, '#2b4335');
+        var chain = [work.image, work.fallbackSecondary, svgFallback, canvasFallback].filter(Boolean);
+
+        function advanceStep() {
+          step += 1;
+          if (step < chain.length) {
+            imgEl.src = chain[step];
+          } else {
+            imgEl.onerror = null;
+            imgEl.onload = null;
+            imgEl.src = canvasFallback;
+          }
+        }
+
+        imgEl.onerror = function () {
+          advanceStep();
+        };
+
+        imgEl.onload = function () {
+          var currentSrc = imgEl.currentSrc || imgEl.src || '';
+          var isDataUri = currentSrc.indexOf('data:') === 0;
+          if (!isDataUri && (imgEl.naturalWidth < 240 || imgEl.naturalHeight < 140)) {
+            advanceStep();
+          }
+        };
+
+        imgEl.src = chain[0] || svgFallback;
+
+        if (imgEl.complete) {
+          var initialSrc = imgEl.currentSrc || imgEl.src || '';
+          if (imgEl.naturalWidth === 0 || (initialSrc.indexOf('data:') !== 0 && (imgEl.naturalWidth < 240 || imgEl.naturalHeight < 140))) {
+            advanceStep();
+          }
+        }
+      }
+
+      /* Filters landmarks by topic, region, and search query */
+      function getFilteredWorks() {
+        var q = state.search.trim().toLowerCase();
+        return WORKS.filter(function (work) {
+          var topicOk = state.topic === 'all' || work.topic === state.topic;
+          var regionOk = state.region === 'all' || work.region === state.region;
+
+          var searchOk = true;
+          if (q) {
+            var haystack = [
+              work.title,
+              work.subtitle,
+              work.location,
+              work.region,
+              work.categoryLabel,
+              work.description,
+              work.lat + ',' + work.lng
+            ]
+              .join(' ')
+              .toLowerCase();
+            searchOk = haystack.indexOf(q) !== -1;
+          }
+
+          return topicOk && regionOk && searchOk;
+        });
+      }
+
+      /* Synchronizes active filter buttons and filter banner UI */
+      function syncFilterUI() {
+        document.querySelectorAll('.topic-btn').forEach(function (btn) {
+          var t = btn.getAttribute('data-topic');
+          var active = t === state.topic;
+          btn.className = active
+            ? 'topic-btn rounded-full border border-[#161616] bg-[#161616] px-3.5 py-1.5 text-xs font-semibold text-[#f8f6f1] transition'
+            : 'topic-btn rounded-full border border-[#d8d2c5] bg-[#f8f6f1] px-3.5 py-1.5 text-xs font-medium text-[#161616] transition hover:border-[#161616]';
+        });
+
+        document.querySelectorAll('.region-btn').forEach(function (btn) {
+          var r = btn.getAttribute('data-region');
+          var active = r === state.region;
+          btn.className = active
+            ? 'region-btn rounded-full border border-[#2b4335] bg-[#2b4335] px-3 py-1.5 text-xs font-medium text-[#f8f6f1] transition'
+            : 'region-btn rounded-full border border-[#d8d2c5] bg-white px-3 py-1.5 text-xs font-medium text-[#5e5a52] transition hover:border-[#2b4335] hover:text-[#161616]';
+        });
+
+        var hasActiveFilter = state.topic !== 'all' || state.region !== 'all' || state.search.trim() !== '';
+        if (dom.filterBanner) {
+          dom.filterBanner.classList.toggle('hidden', !hasActiveFilter);
+          dom.filterBanner.classList.toggle('flex', hasActiveFilter);
+        }
+        if (dom.filterBannerText && hasActiveFilter) {
+          var parts = [];
+          if (state.topic !== 'all') parts.push('주제: ' + (TOPIC_LABELS[state.topic] || state.topic));
+          if (state.region !== 'all') parts.push('권역: ' + (REGION_LABELS[state.region] || state.region));
+          if (state.search.trim()) parts.push('검색어: "' + state.search.trim() + '"');
+          dom.filterBannerText.textContent = '적용된 필터 · ' + parts.join(' · ');
+        }
+      }
+
+      /* Renders filtered landmark cards and live count */
+      function renderGallery() {
+        syncFilterUI();
+        var filtered = getFilteredWorks();
+
+        if (dom.resultCount) {
+          var count = filtered.length;
+          dom.resultCount.textContent = (count < 10 ? '0' + count : String(count)) + ' WORKS';
+        }
+
+        if (!dom.galleryGrid) return;
+        dom.galleryGrid.innerHTML = '';
+
+        if (filtered.length === 0) {
+          if (dom.emptyState) dom.emptyState.classList.remove('hidden');
+          return;
+        }
+        if (dom.emptyState) dom.emptyState.classList.add('hidden');
+
+        filtered.forEach(function (work) {
+          var card = document.createElement('article');
+          card.className =
+            'group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#e4dfd5] bg-[#fffefb] shadow-2xs transition duration-200 hover:-translate-y-0.5 hover:border-[#2b4335] hover:shadow-md';
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('role', 'button');
+          card.setAttribute('aria-label', work.title + ' 상세 및 좌표 탐색');
+
+          var media = document.createElement('div');
+          media.className = 'relative aspect-[16/10] w-full overflow-hidden bg-[#ece7dc]';
+
+          var img = document.createElement('img');
+          img.alt = work.title + ' — ' + work.location;
+          img.className = 'h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]';
+          applyImageWithFallback(img, work);
+
+          var badgeIdx = document.createElement('span');
+          badgeIdx.className = 'tabular-nums absolute left-3 top-3 rounded-full bg-[#161616]/85 px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#f8f6f1]';
+          badgeIdx.textContent = work.index;
+
+          var badgeCoord = document.createElement('span');
+          badgeCoord.className = 'tabular-nums absolute bottom-3 right-3 rounded-full bg-[#f8f6f1]/92 px-2.5 py-1 text-[10px] font-semibold text-[#161616] shadow-2xs';
+          badgeCoord.textContent = work.lat.toFixed(2) + '°, ' + work.lng.toFixed(2) + '°';
+
+          media.appendChild(img);
+          media.appendChild(badgeIdx);
+          media.appendChild(badgeCoord);
+
+          var body = document.createElement('div');
+          body.className = 'flex flex-1 flex-col justify-between p-4 sm:p-5';
+
+          var topMeta = document.createElement('div');
+          var cat = document.createElement('p');
+          cat.className = 'text-[10px] font-semibold uppercase tracking-[0.16em] text-[#2b4335]';
+          cat.textContent = work.categoryLabel;
+
+          var title = document.createElement('h3');
+          title.className = 'font-editorial mt-1 text-lg font-bold leading-snug text-[#161616] group-hover:text-[#2b4335]';
+          title.textContent = work.title;
+
+          var loc = document.createElement('p');
+          loc.className = 'mt-1 text-xs text-[#5e5a52]';
+          loc.textContent = work.location;
+
+          topMeta.appendChild(cat);
+          topMeta.appendChild(title);
+          topMeta.appendChild(loc);
+
+          var cta = document.createElement('div');
+          cta.className = 'mt-4 flex items-center justify-between border-t border-[#e4dfd5] pt-3 text-[11px] font-semibold text-[#161616]';
+          cta.innerHTML = '<span>지도 및 360° 로드뷰</span><span class="transition-transform group-hover:translate-x-1" aria-hidden="true">→</span>';
+
+          body.appendChild(topMeta);
+          body.appendChild(cta);
+
+          card.appendChild(media);
+          card.appendChild(body);
+
+          var onActivate = function (ev) {
+            if (ev) ev.preventDefault();
+            openViewer(work.id, card);
+          };
+
+          card.addEventListener('click', onActivate);
+          card.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              onActivate(ev);
+            }
+          });
+
+          dom.galleryGrid.appendChild(card);
+        });
+      }
+
+      /* Calls Leaflet invalidateSize() across animation frame and resize/open transitions */
+      function triggerMapInvalidate() {
+        if (!map) return;
+        window.requestAnimationFrame(function () {
+          if (map) map.invalidateSize();
+        });
+        window.setTimeout(function () {
+          if (map) map.invalidateSize();
+        }, 180);
+      }
+
+      /* Applies 'satellite', 'labels', or 'street' layers to the Leaflet map */
+      function applyMapStyle(style) {
+        state.mapStyle = style || 'satellite';
+
+        document.querySelectorAll('.map-style-btn').forEach(function (btn) {
+          var mode = btn.getAttribute('data-map-style');
+          var active = mode === state.mapStyle;
+          btn.className = active
+            ? 'map-style-btn rounded-full bg-[#2b4335] px-3 py-1 font-semibold text-[#f8f6f1] transition'
+            : 'map-style-btn rounded-full px-3 py-1 font-medium text-[#5e5a52] transition hover:text-[#161616]';
+        });
+
+        if (!map || typeof window.L === 'undefined') return;
+
+        if (baseLayer) {
+          try {
+            map.removeLayer(baseLayer);
+          } catch (err) {
+            // Safe layer removal
+          }
+          baseLayer = null;
+        }
+        if (labelLayer) {
+          try {
+            map.removeLayer(labelLayer);
+          } catch (err) {
+            // Safe layer removal
+          }
+          labelLayer = null;
+        }
+
+        if (state.mapStyle === 'street') {
+          baseLayer = window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+          });
+          baseLayer.addTo(map);
+        } else if (state.mapStyle === 'labels') {
+          baseLayer = window.L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            {
+              maxZoom: 19,
+              attribution: 'Tiles &copy; Esri'
+            }
+          );
+          labelLayer = window.L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+            {
+              maxZoom: 19,
+              pane: 'overlayPane',
+              attribution: 'Labels &copy; Esri'
+            }
+          );
+          baseLayer.addTo(map);
+          labelLayer.addTo(map);
+        } else {
+          baseLayer = window.L.tileLayer(
+            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+            {
+              maxZoom: 19,
+              attribution: 'Tiles &copy; Esri'
+            }
+          );
+          baseLayer.addTo(map);
+        }
+
+        triggerMapInvalidate();
+      }
+
+      /* Initializes or updates Leaflet map and marker for the selected landmark */
+      function syncMapToWork(work) {
+        if (!work || typeof window.L === 'undefined') return;
+        if (!map) {
+          map = window.L.map('map', {
+            center: [work.lat, work.lng],
+            zoom: 15,
+            zoomControl: true
+          });
+          marker = window.L.circleMarker([work.lat, work.lng], {
+            radius: 9,
+            color: '#fffefb',
+            weight: 3,
+            fillColor: '#2b4335',
+            fillOpacity: 0.95
+          }).addTo(map);
+          applyMapStyle(state.mapStyle);
+        } else {
+          map.setView([work.lat, work.lng], map.getZoom() || 15);
+          if (marker) marker.setLatLng([work.lat, work.lng]);
+        }
+
+        if (marker) {
+          marker.bindPopup('<strong>' + work.title + '</strong><br>' + work.lat.toFixed(4) + ', ' + work.lng.toFixed(4));
+        }
+
+        triggerMapInvalidate();
+      }
+
+      /* Updates 360° roadview presets and external new-tab links */
+      function updateRoadviewPanel() {
+        var work = getSelectedWork();
+        if (!work) return;
+
+        var pt = getActivePoint(work);
+        var heading = Math.round(normalizeHeading(state.heading));
+        var pitch = Math.round(Number(state.pitch) || 0);
+        var zoom = Number(state.zoom) || 1;
+        var pitchLabel = pitch > 0 ? '+' + pitch + '°' : pitch + '°';
+
+        if (dom.svPovSummary) {
+          dom.svPovSummary.textContent =
+            '방위 ' + heading + '° · 고도 ' + pitchLabel + ' · 줌 ' + zoom.toFixed(1) + 'x';
+        }
+
+        document.querySelectorAll('.sv-coord-mode-btn').forEach(function (btn) {
+          var mode = btn.getAttribute('data-coord-mode');
+          var active = mode === state.coordMode;
+          btn.className = active
+            ? 'sv-coord-mode-btn rounded-xl border border-[#2b4335] bg-[#2b4335] px-3 py-2 text-left text-xs font-semibold text-[#f8f6f1] transition'
+            : 'sv-coord-mode-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-3 py-2 text-left text-xs font-medium text-[#161616] transition hover:border-[#2b4335]';
+        });
+
+        if (dom.svActiveCoordLine) {
+          var modeTitle = state.coordMode === 'road' ? '도로/시야 보정 좌표' : '촬영 원점 좌표';
+          dom.svActiveCoordLine.textContent =
+            modeTitle + ': ' + pt.lat.toFixed(6) + ', ' + pt.lng.toFixed(6) + ' (' + formatCoords(pt.lat, pt.lng) + ')';
+        }
+        if (dom.svStreetNoteLine) {
+          dom.svStreetNoteLine.textContent = work.streetNote ? '도로/가로 기준: ' + work.streetNote : '';
+        }
+        if (dom.svCoverageNoteLine) {
+          dom.svCoverageNoteLine.textContent = work.coverageNote ? '접근성 안내: ' + work.coverageNote : '';
+        }
+
+        document.querySelectorAll('.sv-heading-btn').forEach(function (btn) {
+          var hVal = Number(btn.getAttribute('data-heading'));
+          var active = hVal === heading;
+          btn.className = active
+            ? 'sv-heading-btn rounded-xl border border-[#2b4335] bg-[#2b4335] px-2.5 py-2 text-xs font-semibold text-[#f8f6f1] transition'
+            : 'sv-heading-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2.5 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]';
+        });
+
+        document.querySelectorAll('.sv-pitch-btn').forEach(function (btn) {
+          var pVal = Number(btn.getAttribute('data-pitch'));
+          var active = pVal === pitch;
+          btn.className = active
+            ? 'sv-pitch-btn rounded-xl border border-[#2b4335] bg-[#2b4335] px-2 py-2 text-xs font-semibold text-[#f8f6f1] transition'
+            : 'sv-pitch-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]';
+        });
+
+        document.querySelectorAll('.sv-zoom-btn').forEach(function (btn) {
+          var zVal = Number(btn.getAttribute('data-zoom'));
+          var active = Math.abs(zVal - zoom) < 0.05;
+          btn.className = active
+            ? 'sv-zoom-btn rounded-xl border border-[#2b4335] bg-[#2b4335] px-2 py-2 text-xs font-semibold text-[#f8f6f1] transition'
+            : 'sv-zoom-btn rounded-xl border border-[#d6d0c2] bg-[#f8f6f1] px-2 py-2 text-xs font-medium text-[#161616] transition hover:border-[#2b4335]';
+        });
+
+        var derivedZoom = Math.max(14, Math.min(19, Math.round(17 + Math.log2(zoom))));
+
+        if (dom.linkStreetView) {
+          dom.linkStreetView.href =
+            'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=' +
+            pt.lat.toFixed(6) +
+            ',' +
+            pt.lng.toFixed(6) +
+            '&heading=' +
+            heading +
+            '&pitch=' +
+            pitch +
+            '&zoom=' +
+            zoom.toFixed(1);
+        }
+        if (dom.linkGoogleMaps) {
+          dom.linkGoogleMaps.href =
+            'https://www.google.com/maps/search/?api=1&query=' + pt.lat.toFixed(6) + ',' + pt.lng.toFixed(6);
+        }
+        if (dom.linkMapillary) {
+          dom.linkMapillary.href =
+            'https://www.mapillary.com/app/?lat=' +
+            pt.lat.toFixed(6) +
+            '&lng=' +
+            pt.lng.toFixed(6) +
+            '&z=' +
+            derivedZoom;
+        }
+        if (dom.linkOsmCoords) {
+          dom.linkOsmCoords.href =
+            'https://www.openstreetmap.org/?mlat=' +
+            pt.lat.toFixed(6) +
+            '&mlon=' +
+            pt.lng.toFixed(6) +
+            '#map=' +
+            derivedZoom +
+            '/' +
+            pt.lat.toFixed(6) +
+            '/' +
+            pt.lng.toFixed(6);
+        }
+
+        if (dom.placeCoords) {
+          dom.placeCoords.textContent = formatCoords(pt.lat, pt.lng);
+        }
+      }
+
+      /* Switches between the Leaflet satellite/map panel and the 360° roadview panel */
+      function switchExplorerTab(tab) {
+        state.activeTab = tab === 'street' ? 'street' : 'satellite';
+        var isSatellite = state.activeTab === 'satellite';
+
+        if (dom.tabSatellite) {
+          dom.tabSatellite.setAttribute('aria-selected', String(isSatellite));
+          dom.tabSatellite.className = isSatellite
+            ? 'rounded-full bg-[#161616] px-4 py-1.5 text-xs font-semibold text-[#f8f6f1] transition'
+            : 'rounded-full px-4 py-1.5 text-xs font-semibold text-[#5e5a52] transition hover:text-[#161616]';
+        }
+        if (dom.tabStreet) {
+          dom.tabStreet.setAttribute('aria-selected', String(!isSatellite));
+          dom.tabStreet.className = !isSatellite
+            ? 'rounded-full bg-[#161616] px-4 py-1.5 text-xs font-semibold text-[#f8f6f1] transition'
+            : 'rounded-full px-4 py-1.5 text-xs font-semibold text-[#5e5a52] transition hover:text-[#161616]';
+        }
+
+        if (dom.panelSatellite) dom.panelSatellite.classList.toggle('hidden', !isSatellite);
+        if (dom.panelStreet) dom.panelStreet.classList.toggle('hidden', isSatellite);
+
+        if (isSatellite) {
+          syncMapToWork(getSelectedWork());
+          triggerMapInvalidate();
+        } else {
+          updateRoadviewPanel();
+        }
+      }
+
+      /* Opens the detail modal and populates content + map + roadview presets */
+      function openViewer(workId, triggerEl) {
+        var work = null;
+        for (var i = 0; i < WORKS.length; i++) {
+          if (WORKS[i].id === workId) {
+            work = WORKS[i];
+            break;
+          }
+        }
+        if (!work) return;
+
+        state.selectedId = work.id;
+        state.lastTrigger = triggerEl || document.activeElement;
+        state.coordMode = 'road';
+        state.heading = typeof work.roadBearing === 'number' ? normalizeHeading(work.roadBearing) : 0;
+        state.pitch = 0;
+        state.zoom = 1;
+
+        if (dom.copyCoordsText) dom.copyCoordsText.textContent = '좌표 복사';
+        if (dom.copyCoordsIcon) dom.copyCoordsIcon.textContent = '⧉';
+
+        applyImageWithFallback(dom.detailImage, work);
+        if (dom.detailIndex) dom.detailIndex.textContent = 'NO. ' + work.index;
+        if (dom.detailCategory) dom.detailCategory.textContent = work.categoryLabel;
+        if (dom.viewerTitle) dom.viewerTitle.textContent = work.title;
+        if (dom.detailSubtitle) dom.detailSubtitle.textContent = work.subtitle;
+        if (dom.detailDescription) dom.detailDescription.textContent = work.description;
+        if (dom.detailLocation) dom.detailLocation.textContent = work.location;
+        if (dom.detailYear) dom.detailYear.textContent = work.year;
+        if (dom.detailCoords) dom.detailCoords.textContent = work.lat.toFixed(4) + ', ' + work.lng.toFixed(4);
+        if (dom.detailDisclaimer) dom.detailDisclaimer.textContent = work.disclaimer;
+        if (dom.placeCaption) dom.placeCaption.textContent = work.caption;
+
+        updateRoadviewPanel();
+
+        if (dom.viewer) {
+          dom.viewer.setAttribute('aria-hidden', 'false');
+        }
+        document.body.style.overflow = 'hidden';
+
+        syncMapToWork(work);
+        switchExplorerTab(state.activeTab);
+        triggerMapInvalidate();
+
+        if (dom.closeViewerBtn) {
+          window.requestAnimationFrame(function () {
+            if (dom.closeViewerBtn) dom.closeViewerBtn.focus();
+          });
+        }
+      }
+
+      /* Closes the detail modal and returns focus to trigger element */
+      function closeViewer() {
+        if (dom.viewer) {
+          dom.viewer.setAttribute('aria-hidden', 'true');
+        }
+        document.body.style.overflow = '';
+        if (state.lastTrigger && typeof state.lastTrigger.focus === 'function') {
+          try {
+            state.lastTrigger.focus();
+          } catch (err) {
+            // Safe focus return
+          }
+        }
+        state.lastTrigger = null;
+      }
+
+      /* Copies active coordinates to clipboard with legacy execCommand fallback */
+      function copyCoordinates() {
+        var work = getSelectedWork();
+        if (!work) return;
+        var pt = getActivePoint(work);
+        var text = pt.lat.toFixed(4) + ', ' + pt.lng.toFixed(4);
+
+        var onCopied = function () {
+          if (dom.copyCoordsText) dom.copyCoordsText.textContent = '복사됨';
+          if (dom.copyCoordsIcon) dom.copyCoordsIcon.textContent = '✓';
+          showToast('좌표를 복사했습니다: ' + text);
+        };
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard
+            .writeText(text)
+            .then(onCopied)
+            .catch(function () {
+              fallbackCopy(text, onCopied);
+            });
+        } else {
+          fallbackCopy(text, onCopied);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          cb();
+        } catch (err) {
+          showToast('좌표: ' + text);
+        }
+      }
+
+      /* Resets active filters and search input */
+      function resetAllFilters() {
+        state.topic = 'all';
+        state.region = 'all';
+        state.search = '';
+        if (dom.searchInput) dom.searchInput.value = '';
+        renderGallery();
+      }
+
+      /* Binds all interactive UI events */
+      function bindEvents() {
+        document.querySelectorAll('[data-brand-link]').forEach(function (link) {
+          link.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            if (dom.viewer && dom.viewer.getAttribute('aria-hidden') === 'false') {
+              closeViewer();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        document.querySelectorAll('.topic-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.topic = btn.getAttribute('data-topic') || 'all';
+            renderGallery();
+          });
+        });
+
+        document.querySelectorAll('.region-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.region = btn.getAttribute('data-region') || 'all';
+            renderGallery();
+          });
+        });
+
+        if (dom.searchInput) {
+          dom.searchInput.addEventListener('input', function () {
+            state.search = dom.searchInput.value || '';
+            renderGallery();
+          });
+        }
+
+        if (dom.clearFiltersBtn) {
+          dom.clearFiltersBtn.addEventListener('click', resetAllFilters);
+        }
+        if (dom.emptyResetBtn) {
+          dom.emptyResetBtn.addEventListener('click', resetAllFilters);
+        }
+
+        if (dom.closeViewerBtn) {
+          dom.closeViewerBtn.addEventListener('click', closeViewer);
+        }
+        if (dom.viewerBackdrop) {
+          dom.viewerBackdrop.addEventListener('click', closeViewer);
+        }
+        if (dom.copyCoordsBtn) {
+          dom.copyCoordsBtn.addEventListener('click', copyCoordinates);
+        }
+
+        if (dom.tabSatellite) {
+          dom.tabSatellite.addEventListener('click', function () {
+            switchExplorerTab('satellite');
+          });
+        }
+        if (dom.tabStreet) {
+          dom.tabStreet.addEventListener('click', function () {
+            switchExplorerTab('street');
+          });
+        }
+
+        document.querySelectorAll('.map-style-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var style = btn.getAttribute('data-map-style');
+            applyMapStyle(style);
+          });
+        });
+
+        document.querySelectorAll('.sv-coord-mode-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var mode = btn.getAttribute('data-coord-mode');
+            if (mode === 'road' || mode === 'origin') {
+              state.coordMode = mode;
+              updateRoadviewPanel();
+            }
+          });
+        });
+
+        if (dom.svSyncRoadBearingBtn) {
+          dom.svSyncRoadBearingBtn.addEventListener('click', function () {
+            var work = getSelectedWork();
+            if (!work) return;
+            var bearing = typeof work.roadBearing === 'number' ? work.roadBearing : 0;
+            state.heading = normalizeHeading(bearing);
+            updateRoadviewPanel();
+            showToast('추천 방위(' + Math.round(state.heading) + '°)를 적용했습니다.');
+          });
+        }
+
+        document.querySelectorAll('.sv-heading-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var h = Number(btn.getAttribute('data-heading'));
+            if (!isNaN(h)) {
+              state.heading = normalizeHeading(h);
+              updateRoadviewPanel();
+            }
+          });
+        });
+
+        document.querySelectorAll('.sv-pitch-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var p = Number(btn.getAttribute('data-pitch'));
+            if (!isNaN(p)) {
+              state.pitch = p;
+              updateRoadviewPanel();
+            }
+          });
+        });
+
+        document.querySelectorAll('.sv-zoom-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var z = Number(btn.getAttribute('data-zoom'));
+            if (!isNaN(z) && z > 0) {
+              state.zoom = z;
+              updateRoadviewPanel();
+            }
+          });
+        });
+
+        document.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && dom.viewer && dom.viewer.getAttribute('aria-hidden') === 'false') {
+            closeViewer();
+          }
+        });
+
+        window.addEventListener('resize', function () {
+          if (dom.viewer && dom.viewer.getAttribute('aria-hidden') === 'false' && state.activeTab === 'satellite') {
+            triggerMapInvalidate();
+          }
+        });
+      }
+
+      bindEvents();
+      renderGallery();
+    })();
+  </script>
+</body>
+</html>
